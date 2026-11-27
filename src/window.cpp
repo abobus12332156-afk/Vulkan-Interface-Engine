@@ -1,14 +1,6 @@
+#include "window.hpp"
 #include <cstdint>
 #include <iostream>
-#include <GLFW/glfw3.h>
-
-struct GLFW_WINDOW
-{
-    const uint32_t WIDTH = 800;
-    const uint32_t HEIGHT = 600;
-
-    GLFWwindow* window;
-};
 
 GLFW_WINDOW initWindow()
 {
@@ -36,32 +28,4 @@ void mainLoop(GLFWwindow* window)
     {
         glfwPollEvents();
     }
-}
-
-int main()
-{
-    glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_WAYLAND);
-
-    if (!glfwInit())
-    {
-        std::cerr << "Cannot initializze window!";
-        return 1;
-    }
-
-    GLFW_WINDOW glfwWindow = initWindow();
-
-    if (!glfwWindow.window)
-    {
-        std::cerr << "Window is empty";
-        return 1;
-    }
-
-    std::cout << "Window created\n";
-
-    mainLoop(glfwWindow.window);
-
-    glfwDestroyWindow(glfwWindow.window);
-    glfwTerminate();
-
-    return 0;
 }
