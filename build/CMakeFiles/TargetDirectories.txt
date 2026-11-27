@@ -1,0 +1,3 @@
+/home/nikita/interface-engine/build/CMakeFiles/VulkanInterfaceEngine.dir
+/home/nikita/interface-engine/build/CMakeFiles/edit_cache.dir
+/home/nikita/interface-engine/build/CMakeFiles/rebuild_cache.dir

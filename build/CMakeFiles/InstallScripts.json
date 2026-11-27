@@ -1,0 +1,7 @@
+{
+	"InstallScripts" : 
+	[
+		"/home/nikita/interface-engine/build/cmake_install.cmake"
+	],
+	"Parallel" : false
+}
