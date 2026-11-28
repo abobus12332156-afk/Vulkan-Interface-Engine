@@ -5,4 +5,5 @@
 #include <vulkan/vulkan_core.h>
 VkApplicationInfo createInstance();
 VkInstance instanceCreateInfo(VkApplicationInfo& appInfo);
-void initVulkan();
+void destroyVk(VkInstance instance);
+VkInstance initVulkan();

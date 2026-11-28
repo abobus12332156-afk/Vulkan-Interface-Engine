@@ -76,7 +76,7 @@ void destroyVk(VkInstance instance)
     std::cout << "All destroyed\n";
 }
 
-void initVulkan()
+VkInstance initVulkan()
 {
     VkApplicationInfo appInfo = createInstance();
     VkInstance instance = instanceCreateInfo(appInfo);
@@ -84,8 +84,8 @@ void initVulkan()
     if (instance == nullptr)
     {
         std::cout << "Failed to create instance info!\n";
-        return;
+        return nullptr;
     }
-
-    destroyVk(instance);
+    
+    return instance;
 }
