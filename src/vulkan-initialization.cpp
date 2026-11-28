@@ -86,4 +86,6 @@ void initVulkan()
         std::cout << "Failed to create instance info!\n";
         return;
     }
+
+    destroyVk(instance);
 }
