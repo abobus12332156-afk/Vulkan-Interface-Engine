@@ -1,6 +1,23 @@
 #include "window.hpp"
+#include <GLFW/glfw3.h>
 #include <cstdint>
 #include <iostream>
+#include <csignal>
+
+volatile std::sig_atomic_t running = 1;
+
+void signalHandler(int signal)
+{
+    running = 0;
+}
+
+void glfwDestroy(GLFWwindow* window)
+{
+    std::cout << "Destroying all...\n";
+    glfwDestroyWindow(window);
+    glfwTerminate();
+    std::cout << "All destroyed\n";
+}
 
 GLFW_WINDOW initWindow()
 {
@@ -23,8 +40,9 @@ GLFW_WINDOW initWindow()
 
 void mainLoop(GLFWwindow* window)
 {
+    std::signal(SIGINT, signalHandler);
     std::cout << "Starting event loop\n";
-    while (!glfwWindowShouldClose(window)) 
+    while (!glfwWindowShouldClose(window) && running) 
     {
         glfwPollEvents();
     }

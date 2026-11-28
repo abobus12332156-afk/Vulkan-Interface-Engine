@@ -12,4 +12,5 @@ struct GLFW_WINDOW
 };
 
 GLFW_WINDOW initWindow();
+void glfwDestroy(GLFWwindow* window);
 void mainLoop(GLFWwindow* window);
