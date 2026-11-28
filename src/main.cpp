@@ -1,3 +1,4 @@
+#include <GLFW/glfw3.h>
 #include <iostream>
 #include <vulkan/vulkan_core.h>
 #include "window.hpp"
@@ -18,7 +19,7 @@ GLFW_WINDOW initGLFW()
     if (!glfwWindow.window)
     {
         std::cerr << "Window is empty";
-        glfwDestroy(glfwWindow.window);
+        glfwTerminate();
         return {glfwWindow.WIDTH, glfwWindow.HEIGHT, nullptr};
     }
 
@@ -56,6 +57,7 @@ int main()
     if (instance == nullptr) 
     {
         std::cerr << "Cannot initialize instance!\n";
+        glfwDestroy(glfwWindow.window);
         return 1;
     }
 

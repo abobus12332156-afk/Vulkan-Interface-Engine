@@ -37,6 +37,12 @@ VkInstance instanceCreateInfo(VkApplicationInfo& appInfo)
 
     glfwExtensions = glfwGetRequiredInstanceExtensions(&glfwExtensionCount);
 
+    if (glfwExtensions == nullptr)
+    {
+        std::cerr << "Cannot get instance extensions!\n";
+        return nullptr;
+    }
+
     createInfo.enabledExtensionCount = glfwExtensionCount;
     createInfo.ppEnabledExtensionNames = glfwExtensions;
 
