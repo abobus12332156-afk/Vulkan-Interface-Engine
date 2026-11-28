@@ -18,6 +18,7 @@ GLFW_WINDOW initGLFW()
     if (!glfwWindow.window)
     {
         std::cerr << "Window is empty";
+        glfwDestroy(glfwWindow.window);
         return {glfwWindow.WIDTH, glfwWindow.HEIGHT, nullptr};
     }
 
@@ -37,7 +38,6 @@ void startMainLoop(GLFW_WINDOW glfwWindow)
 
     mainLoop(glfwWindow.window);
 
-    std::cout << "=== Destroying GLFW ===\n";
     glfwDestroy(glfwWindow.window);
 }
 
@@ -53,9 +53,14 @@ int main()
         
     VkInstance instance = initVulkan();
 
+    if (instance == nullptr) 
+    {
+        std::cerr << "Cannot initialize instance!\n";
+        return 1;
+    }
+
     startMainLoop(glfwWindow);
 
-    std::cout << "=== Destroying Vulkan ===\n";
     destroyVk(instance);
 
     return 0;

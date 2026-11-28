@@ -13,6 +13,7 @@ void signalHandler(int signal)
 
 void glfwDestroy(GLFWwindow* window)
 {
+    std::cout << "=== Destroying GLFW ===\n";
     std::cout << "Destroying all...\n";
     glfwDestroyWindow(window);
     glfwTerminate();

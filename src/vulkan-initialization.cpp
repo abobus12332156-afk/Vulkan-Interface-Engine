@@ -71,6 +71,7 @@ VkInstance instanceCreateInfo(VkApplicationInfo& appInfo)
 
 void destroyVk(VkInstance instance)
 {
+    std::cout << "=== Destroying Vulkan ===\n";
     std::cout << "Destoying all...\n";
     vkDestroyInstance(instance, nullptr);
     std::cout << "All destroyed\n";
