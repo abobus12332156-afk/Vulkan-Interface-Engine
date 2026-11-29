@@ -127,7 +127,7 @@ void DestroyDebugUtilsMessengerETX(VkInstance instance, VkDebugUtilsMessengerEXT
     }
 }
 
-VkApplicationInfo createInstance()
+VkApplicationInfo createApplicationInfo()
 {
     if (enableValidationLayers && !checkValidationLayerSupport())
     {
@@ -151,7 +151,7 @@ VkApplicationInfo createInstance()
     return appInfo;
 }
 
-VkInstance instanceCreateInfo(VkApplicationInfo& appInfo)
+VkInstance createInstance(VkApplicationInfo& appInfo)
 {
     auto requiredExtensions = getRequiredExtensions();
 
@@ -165,7 +165,7 @@ VkInstance instanceCreateInfo(VkApplicationInfo& appInfo)
     createInfo.ppEnabledExtensionNames =
         requiredExtensions.data();
 
-     uint32_t extensionCount = 0;
+    uint32_t extensionCount = 0;
     vkEnumerateInstanceExtensionProperties(nullptr, &extensionCount, nullptr);
 
     std::vector<VkExtensionProperties> extensions(extensionCount);
@@ -200,8 +200,6 @@ VkInstance instanceCreateInfo(VkApplicationInfo& appInfo)
         return nullptr;
     }
 
-    createInfo.enabledLayerCount = 0;
-
     VkInstance instance;
 
     VkResult result = vkCreateInstance(&createInfo, nullptr, &instance);
@@ -217,29 +215,29 @@ VkInstance instanceCreateInfo(VkApplicationInfo& appInfo)
 
 int rateDeviceSuitability(VkPhysicalDevice device)
 {
-    VkPhysicalDeviceProperties deviceProperties{};
-    VkPhysicalDeviceFeatures deviceFeatures{};
-    vkGetPhysicalDeviceProperties(device, &deviceProperties);
-    vkGetPhysicalDeviceFeatures(device, &deviceFeatures);
+    VulkanContext vulkan{};
 
-    int score = 0;
+    vkGetPhysicalDeviceProperties(device, &vulkan.deviceProperties);
+    vkGetPhysicalDeviceFeatures(device, &vulkan.deviceFeatures);
 
-    if (deviceProperties.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU)
+    vulkan.score = 0;
+
+    if (vulkan.deviceProperties.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU)
     {
-        score += 1000;
+        vulkan.score += 1000;
     }
 
-    score += deviceProperties.limits.maxImageDimension2D;
+    vulkan.score += vulkan.deviceProperties.limits.maxImageDimension2D;
 
-    if (!deviceFeatures.geometryShader)
+    if (!vulkan.deviceFeatures.geometryShader)
     {
-        return 0;
+        return vulkan.score;
     }
 
-    return score;
+    return vulkan.score;
 }
 
-void pickPhysicalDevice(VulkanContext& vulkan)
+VulkanContext pickPhysicalDevice(VulkanContext& vulkan)
 {
     uint32_t deviceCount = 0;
     vkEnumeratePhysicalDevices(vulkan.instance, &deviceCount, nullptr);
@@ -254,6 +252,14 @@ void pickPhysicalDevice(VulkanContext& vulkan)
 
     std::cout << result << '\n';
 
+    std::multimap<int, VkPhysicalDevice> candidates;
+
+    for (const auto& device : devices)
+    {
+        vulkan.score = rateDeviceSuitability(device);
+        candidates.insert(std::make_pair(vulkan.score, device));
+    }
+
     for (const auto& device : devices)
     {
         if (isDeviceSuitable(device))
@@ -266,15 +272,7 @@ void pickPhysicalDevice(VulkanContext& vulkan)
     if (vulkan.physicalDevice == VK_NULL_HANDLE)
     {
         std::cerr << "failed to find a suitable device!\n";
-        return;
-    }
-
-    std::multimap<int, VkPhysicalDevice> candidates;
-
-    for (const auto& device : devices)
-    {
-        int score = rateDeviceSuitability(device);
-        candidates.insert(std::make_pair(score, device));
+        return vulkan;
     }
 
     for (const auto& device : devices)
@@ -292,8 +290,10 @@ void pickPhysicalDevice(VulkanContext& vulkan)
     else
     {
         std::cerr << "failed to find a suitable GPU!\n";
-        return;
+        return vulkan;
     }
+
+    return vulkan;
 }
 
 QueueFamilyIndices findQueueFamilies(VkPhysicalDevice device)
@@ -352,6 +352,46 @@ QueueFamilyIndices findQueueFamilies(VkPhysicalDevice device)
     return indices;
 }
 
+void createLogicalDevice(VulkanContext& vulkan)
+{
+    QueueFamilyIndices indices = findQueueFamilies(vulkan.physicalDevice);
+
+    VkDeviceQueueCreateInfo queueCreateInfo{};
+    queueCreateInfo.sType =
+        VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
+    queueCreateInfo.queueFamilyIndex =
+        indices.graphicsFamily.value();
+    queueCreateInfo.queueCount = 1;
+
+    float queuePriority = 1.0f;
+    queueCreateInfo.pQueuePriorities =
+        &queuePriority;
+
+    VkDeviceCreateInfo createInfo{};
+    createInfo.sType =
+        VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
+    createInfo.pQueueCreateInfos =
+        &queueCreateInfo;
+    createInfo.queueCreateInfoCount =
+        1;
+    createInfo.pEnabledFeatures =
+        &vulkan.deviceFeatures;
+
+    createInfo.enabledExtensionCount = 0;
+
+    createInfo.enabledExtensionCount = 0;
+    createInfo.ppEnabledExtensionNames = nullptr;
+
+    createInfo.enabledLayerCount = 0;
+    createInfo.ppEnabledLayerNames = nullptr;
+
+    if (vkCreateDevice(vulkan.physicalDevice, &createInfo, nullptr, &vulkan.device) != VK_SUCCESS)
+    {
+        std::cerr << "failed to create logical device!\n";
+        return;
+    }
+}
+
 bool isDeviceSuitable(VkPhysicalDevice device)
 {
     QueueFamilyIndices indices = findQueueFamilies(device);
@@ -359,10 +399,11 @@ bool isDeviceSuitable(VkPhysicalDevice device)
     return indices.isComplete();
 }
 
-void destroyVk(VkInstance instance, VkDebugUtilsMessengerEXT debugMessenger)
+void destroyVk(VkInstance instance, VkDebugUtilsMessengerEXT debugMessenger, VkDevice device)
 {
     std::cout << "=== Destroying Vulkan ===\n";
     std::cout << "Destoying all...\n";
+    vkDestroyDevice(device, nullptr);
     if (enableValidationLayers)
     {
         DestroyDebugUtilsMessengerETX(instance, debugMessenger, nullptr);
@@ -375,8 +416,8 @@ VulkanContext initVulkan()
 {
     VulkanContext context{};
 
-    VkApplicationInfo appInfo = createInstance();
-    context.instance = instanceCreateInfo(appInfo);
+    VkApplicationInfo appInfo = createApplicationInfo();
+    context.instance = createInstance(appInfo);
 
     if (context.instance == nullptr)
     {
@@ -386,7 +427,11 @@ VulkanContext initVulkan()
 
     setupDebugMessenger(context.instance, context.debugMessenger);
 
-    pickPhysicalDevice(context);
+    context = pickPhysicalDevice(context);
+
+    context.score = rateDeviceSuitability(context.physicalDevice);
+
+    createLogicalDevice(context);
     
     return context;
 }

@@ -63,7 +63,9 @@ int main()
 
     startMainLoop(glfwWindow);
 
-    destroyVk(vulkan.instance, vulkan.debugMessenger);
+    VkDevice device = vulkan.device;
+
+    destroyVk(vulkan.instance, vulkan.debugMessenger, device);
 
     return 0;
 }

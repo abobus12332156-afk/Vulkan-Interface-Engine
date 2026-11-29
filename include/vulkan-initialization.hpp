@@ -10,6 +10,13 @@ struct VulkanContext
     VkInstance instance = VK_NULL_HANDLE;
     VkDebugUtilsMessengerEXT debugMessenger = VK_NULL_HANDLE;
     VkPhysicalDevice physicalDevice = VK_NULL_HANDLE;
+
+    VkPhysicalDeviceProperties deviceProperties{};
+    VkPhysicalDeviceFeatures deviceFeatures{};
+
+    int score = 0;
+
+    VkDevice device = VK_NULL_HANDLE;
 };
 
 struct QueueFamilyIndices
@@ -22,10 +29,12 @@ struct QueueFamilyIndices
     }
 };
 
-VkApplicationInfo createInstance();
-VkInstance instanceCreateInfo(VkApplicationInfo& appInfo);
-bool isDeviceSuitable(VkPhysicalDevice device);
+VkApplicationInfo createApplicationInfo();
+VkInstance createInstance(VkApplicationInfo& appInfo);
 int rateDeviceSuitability(VkPhysicalDevice device);
-void pickPhysicalDevice(VulkanContext& vulkan);
-void destroyVk(VkInstance instance, VkDebugUtilsMessengerEXT debugMessenger);
+VulkanContext pickPhysicalDevice(VulkanContext& vulkan);
+QueueFamilyIndices findQueueFamilies(VkPhysicalDevice device);
+void createLogicalDevice(VulkanContext& vulkan);
+bool isDeviceSuitable(VkPhysicalDevice device);
+void destroyVk(VkInstance instance, VkDebugUtilsMessengerEXT debugMessenger, VkDevice device);
 VulkanContext initVulkan();
