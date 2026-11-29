@@ -1,6 +1,7 @@
 #include "vulkan-initialization.hpp"
 #include <cstdint>
 #include <cstring>
+#include <map>
 #include <vector>
 #include <vulkan/vk_platform.h>
 #include <vulkan/vulkan_core.h>
@@ -211,6 +212,92 @@ VkInstance instanceCreateInfo(VkApplicationInfo& appInfo)
     return instance;
 }
 
+bool isDeviceSuitable(VkPhysicalDevice device)
+{
+    return true;
+}
+
+int rateDeviceSuitability(VkPhysicalDevice device)
+{
+    VkPhysicalDeviceProperties deviceProperties{};
+    VkPhysicalDeviceFeatures deviceFeatures{};
+    vkGetPhysicalDeviceProperties(device, &deviceProperties);
+    vkGetPhysicalDeviceFeatures(device, &deviceFeatures);
+
+    int score = 0;
+
+    if (deviceProperties.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU)
+    {
+        score += 1000;
+    }
+
+    score += deviceProperties.limits.maxImageDimension2D;
+
+    if (!deviceFeatures.geometryShader)
+    {
+        return 0;
+    }
+
+    return score;
+}
+
+void pickPhysicalDevice(VulkanContext& vulkan)
+{
+    uint32_t deviceCount = 0;
+    vkEnumeratePhysicalDevices(vulkan.instance, &deviceCount, nullptr);
+
+    if (deviceCount == 0)
+    {
+        std::cerr << "failed to find GPUs with Vulkan support!\n";
+    }
+
+    std::vector<VkPhysicalDevice> devices(deviceCount);
+    VkResult result = vkEnumeratePhysicalDevices(vulkan.instance, &deviceCount, devices.data());
+
+    std::cout << result << '\n';
+
+    for (const auto& device : devices)
+    {
+        if (isDeviceSuitable(device))
+        {
+            vulkan.physicalDevice = device;
+            break;
+        }
+    }
+
+    if (vulkan.physicalDevice == VK_NULL_HANDLE)
+    {
+        std::cerr << "failed to find a suitable device!\n";
+        return;
+    }
+
+    std::multimap<int, VkPhysicalDevice> candidates;
+
+    for (const auto& device : devices)
+    {
+        int score = rateDeviceSuitability(device);
+        candidates.insert(std::make_pair(score, device));
+    }
+
+    for (const auto& device : devices)
+    {
+        VkPhysicalDeviceProperties properties{};
+        vkGetPhysicalDeviceProperties(device, &properties);
+
+        std::cout << properties.deviceName << '\n';
+    }
+
+    if (candidates.rbegin()->first > 0)
+    {
+        vulkan.physicalDevice = candidates.rbegin()->second;
+    }
+    else
+    {
+        std::cerr << "failed to find a suitable GPU!\n";
+        return;
+    }
+}
+
 void destroyVk(VkInstance instance, VkDebugUtilsMessengerEXT debugMessenger)
 {
     std::cout << "=== Destroying Vulkan ===\n";
@@ -237,6 +324,8 @@ VulkanContext initVulkan()
     }
 
     setupDebugMessenger(context.instance, context.debugMessenger);
+
+    pickPhysicalDevice(context);
     
     return context;
 }
