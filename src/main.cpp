@@ -52,9 +52,9 @@ int main()
         return 1;
     }
         
-    VkInstance instance = initVulkan();
+    VulkanContext vulkan = initVulkan();
 
-    if (instance == nullptr) 
+    if (vulkan.instance == nullptr) 
     {
         std::cerr << "Cannot initialize instance!\n";
         glfwDestroy(glfwWindow.window);
@@ -63,7 +63,7 @@ int main()
 
     startMainLoop(glfwWindow);
 
-    destroyVk(instance);
+    destroyVk(vulkan.instance, vulkan.debugMessenger);
 
     return 0;
 }
