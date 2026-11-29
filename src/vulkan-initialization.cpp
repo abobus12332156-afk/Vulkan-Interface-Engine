@@ -88,7 +88,7 @@ VkResult createDebugUtilsMessengerEXT(VkInstance instance, const VkDebugUtilsMes
     }
 }
 
-void setupDebugMessenger(VkInstance instance, VkDebugUtilsMessengerEXT debugMessenger)
+void setupDebugMessenger(VkInstance instance, VkDebugUtilsMessengerEXT& debugMessenger)
 {
     if (!enableValidationLayers)
     {
@@ -161,33 +161,7 @@ VkInstance instanceCreateInfo(VkApplicationInfo& appInfo)
     createInfo.ppEnabledExtensionNames =
         requiredExtensions.data();
 
-    uint32_t glfwExtensionCount = 0;
-    const char** glfwExtensions;
-
-    glfwExtensions = glfwGetRequiredInstanceExtensions(&glfwExtensionCount);
-
-    if (glfwExtensions == nullptr)
-    {
-        std::cerr << "Cannot get instance extensions!\n";
-        return nullptr;
-    }
-
-    createInfo.enabledExtensionCount = glfwExtensionCount;
-    createInfo.ppEnabledExtensionNames = glfwExtensions;
-
-    createInfo.enabledLayerCount = 0;
-
-    VkInstance instance;
-
-    VkResult result = vkCreateInstance(&createInfo, nullptr, &instance);
-
-    if (result != VK_SUCCESS)
-    {
-        std::cout << "Failed to create instance!\n";
-        return nullptr;
-    }
-
-    uint32_t extensionCount = 0;
+     uint32_t extensionCount = 0;
     vkEnumerateInstanceExtensionProperties(nullptr, &extensionCount, nullptr);
 
     std::vector<VkExtensionProperties> extensions(extensionCount);
@@ -209,6 +183,29 @@ VkInstance instanceCreateInfo(VkApplicationInfo& appInfo)
     else
     {
         createInfo.enabledLayerCount = 0;
+    }
+
+    uint32_t glfwExtensionCount = 0;
+    const char** glfwExtensions;
+
+    glfwExtensions = glfwGetRequiredInstanceExtensions(&glfwExtensionCount);
+
+    if (glfwExtensions == nullptr)
+    {
+        std::cerr << "Cannot get instance extensions!\n";
+        return nullptr;
+    }
+
+    createInfo.enabledLayerCount = 0;
+
+    VkInstance instance;
+
+    VkResult result = vkCreateInstance(&createInfo, nullptr, &instance);
+
+    if (result != VK_SUCCESS)
+    {
+        std::cout << "Failed to create instance!\n";
+        return nullptr;
     }
 
     return instance;

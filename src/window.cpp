@@ -35,6 +35,11 @@ GLFW_WINDOW initWindow()
     glfwWindowHint(GLFW_RESIZABLE,  GLFW_FALSE);
 
     glfwWindow.window = glfwCreateWindow(WIDTH, HEIGHT, "VulkanInterfaceEngine", nullptr, nullptr);
+
+    if (glfwWindow.window == nullptr)
+    {
+        std::cerr << "Failed to create GLFW window!\n";
+    }
     
     return {glfwWindow.WIDTH, glfwWindow.HEIGHT, glfwWindow.window};
 }
