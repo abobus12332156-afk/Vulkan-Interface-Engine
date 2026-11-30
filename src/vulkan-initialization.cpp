@@ -1,4 +1,5 @@
 #include "vulkan-initialization.hpp"
+#include "window.hpp"
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -6,10 +7,15 @@
 #include <map>
 #include <optional>
 #include <vector>
+#define VK_USE_PLATFORM_WAYLAND_KHR
+#include <vulkan/vulkan.h>
 #include <vulkan/vk_platform.h>
 #include <vulkan/vulkan_core.h>
+#define GLFW_EXPOSE_NATIVE_WAYLAND
 #include "GLFW/glfw3.h"
+#include <GLFW/glfw3native.h>
 #include <iostream>
+#include <vulkan/vulkan_wayland.h>
 
 const std::vector<const char*> validationLayers = {
     "VK_LAYER_KHRONOS_validation"
@@ -392,6 +398,24 @@ void createLogicalDevice(VulkanContext& vulkan)
     }
 }
 
+VkSurfaceKHR createWaylandSurfaceKHR(wl_surface* wlSurface, VulkanContext& vulkan)
+{
+    VkWaylandSurfaceCreateInfoKHR createInfo{};
+    createInfo.sType =
+        VK_STRUCTURE_TYPE_WAYLAND_SURFACE_CREATE_INFO_KHR;
+    createInfo.surface =
+        wlSurface;
+    createInfo.display =
+        glfwGetWaylandDisplay();
+
+    if (vkCreateWaylandSurfaceKHR(vulkan.instance, &createInfo, nullptr, &vulkan.surface) != VK_SUCCESS)
+    {
+        std::cerr << "failed to create window surface!\n";
+    }
+    
+    return vulkan.surface;
+}
+
 bool isDeviceSuitable(VkPhysicalDevice device)
 {
     QueueFamilyIndices indices = findQueueFamilies(device);
@@ -399,10 +423,11 @@ bool isDeviceSuitable(VkPhysicalDevice device)
     return indices.isComplete();
 }
 
-void destroyVk(VkInstance instance, VkDebugUtilsMessengerEXT debugMessenger, VkDevice device)
+void destroyVk(VkInstance instance, VkDebugUtilsMessengerEXT debugMessenger, VkDevice device, VkSurfaceKHR surface)
 {
     std::cout << "=== Destroying Vulkan ===\n";
     std::cout << "Destoying all...\n";
+    vkDestroySurfaceKHR(instance, surface, nullptr);
     vkDestroyDevice(device, nullptr);
     if (enableValidationLayers)
     {
@@ -412,7 +437,7 @@ void destroyVk(VkInstance instance, VkDebugUtilsMessengerEXT debugMessenger, VkD
     std::cout << "All destroyed\n";
 }
 
-VulkanContext initVulkan()
+VulkanContext initVulkan(wl_surface* wlSurface)
 {
     VulkanContext context{};
 
@@ -426,6 +451,8 @@ VulkanContext initVulkan()
     }
 
     setupDebugMessenger(context.instance, context.debugMessenger);
+
+    createWaylandSurfaceKHR(wlSurface, context);
 
     context = pickPhysicalDevice(context);
 

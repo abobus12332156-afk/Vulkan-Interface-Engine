@@ -3,6 +3,8 @@
 #include <cstdint>
 #include <iostream>
 #include <csignal>
+#include <vulkan/vulkan_wayland.h>
+#include <GLFW/glfw3native.h>
 
 volatile std::sig_atomic_t running = 1;
 
@@ -42,6 +44,11 @@ GLFW_WINDOW initWindow()
     }
     
     return {glfwWindow.WIDTH, glfwWindow.HEIGHT, glfwWindow.window};
+}
+
+wl_surface* glfwGetWindowWayland(GLFWwindow* window)
+{
+    return glfwGetWaylandWindow(window);
 }
 
 void mainLoop(GLFWwindow* window)

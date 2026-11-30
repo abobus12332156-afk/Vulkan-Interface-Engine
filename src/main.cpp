@@ -1,4 +1,5 @@
 #include <GLFW/glfw3.h>
+#include <GLFW/glfw3native.h>
 #include <iostream>
 #include <vulkan/vulkan_core.h>
 #include "window.hpp"
@@ -24,6 +25,8 @@ GLFW_WINDOW initGLFW()
     }
 
     std::cout << "Window created\n";
+
+    glfwWindow.wlSurface = glfwGetWaylandWindow(glfwWindow.window);
 
     return glfwWindow; 
 
@@ -52,7 +55,7 @@ int main()
         return 1;
     }
         
-    VulkanContext vulkan = initVulkan();
+    VulkanContext vulkan = initVulkan(glfwWindow.wlSurface);
 
     if (vulkan.instance == nullptr) 
     {
@@ -65,7 +68,7 @@ int main()
 
     VkDevice device = vulkan.device;
 
-    destroyVk(vulkan.instance, vulkan.debugMessenger, device);
+    destroyVk(vulkan.instance, vulkan.debugMessenger, device, vulkan.surface);
 
     return 0;
 }
