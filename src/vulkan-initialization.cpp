@@ -268,7 +268,7 @@ VulkanContext pickPhysicalDevice(VulkanContext& vulkan)
 
     for (const auto& device : devices)
     {
-        if (isDeviceSuitable(device))
+        if (isDeviceSuitable(device, vulkan.surface))
         {
             vulkan.physicalDevice = device;
             break;
@@ -302,7 +302,7 @@ VulkanContext pickPhysicalDevice(VulkanContext& vulkan)
     return vulkan;
 }
 
-QueueFamilyIndices findQueueFamilies(VkPhysicalDevice device)
+QueueFamilyIndices findQueueFamilies(VkPhysicalDevice device, VkSurfaceKHR surface)
 {
     QueueFamilyIndices indices;
 
@@ -342,6 +342,8 @@ QueueFamilyIndices findQueueFamilies(VkPhysicalDevice device)
 
     for (const auto& queueFamily : queueFamilies)
     {
+        VkBool32 presentSupport = false;
+
         if (queueFamily.queueFlags & VK_QUEUE_GRAPHICS_BIT)
         {
             indices.graphicsFamily = i;
@@ -352,15 +354,44 @@ QueueFamilyIndices findQueueFamilies(VkPhysicalDevice device)
             break;
         }
 
+        vkGetPhysicalDeviceSurfaceSupportKHR(device, i, surface, &presentSupport);
+        if (presentSupport)
+        {
+            indices.presentFamily = i;
+        }
+
         i++;
     }
 
     return indices;
 }
 
+std::vector<VkDeviceQueueCreateInfo> createPresentationQueue(VkPhysicalDevice physicalDevice, VkSurfaceKHR surface)
+{
+    VkQueue presentQueue;
+
+    QueueFamilyIndices indices = findQueueFamilies(physicalDevice, surface);
+
+    std::vector<VkDeviceQueueCreateInfo> queueCreateInfos;
+    std::vector<uint32_t> uniqueQueueFamilies = {indices.graphicsFamily.value(), indices.presentFamily.value()};
+
+    float queuePriority = 1.0f;
+    for (uint32_t queueFamily : uniqueQueueFamilies)
+    {
+        VkDeviceQueueCreateInfo queueCreateInfo{};
+        queueCreateInfo.sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
+        queueCreateInfo.queueFamilyIndex = queueFamily;
+        queueCreateInfo.queueCount = 1;
+        queueCreateInfo.pQueuePriorities = &queuePriority;
+        queueCreateInfos.push_back(queueCreateInfo);
+    }
+
+    return queueCreateInfos;
+}
+
 void createLogicalDevice(VulkanContext& vulkan)
 {
-    QueueFamilyIndices indices = findQueueFamilies(vulkan.physicalDevice);
+    QueueFamilyIndices indices = findQueueFamilies(vulkan.physicalDevice, vulkan.surface);
 
     VkDeviceQueueCreateInfo queueCreateInfo{};
     queueCreateInfo.sType =
@@ -373,6 +404,8 @@ void createLogicalDevice(VulkanContext& vulkan)
     queueCreateInfo.pQueuePriorities =
         &queuePriority;
 
+    std::vector<VkDeviceQueueCreateInfo> queueCreateInfos = createPresentationQueue(vulkan.physicalDevice, vulkan.surface);
+
     VkDeviceCreateInfo createInfo{};
     createInfo.sType =
         VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
@@ -382,6 +415,10 @@ void createLogicalDevice(VulkanContext& vulkan)
         1;
     createInfo.pEnabledFeatures =
         &vulkan.deviceFeatures;
+    createInfo.queueCreateInfoCount =
+        static_cast<uint32_t>(queueCreateInfos.size());
+    createInfo.pQueueCreateInfos =
+        queueCreateInfos.data();
 
     createInfo.enabledExtensionCount = 0;
 
@@ -416,9 +453,9 @@ VkSurfaceKHR createWaylandSurfaceKHR(wl_surface* wlSurface, VulkanContext& vulka
     return vulkan.surface;
 }
 
-bool isDeviceSuitable(VkPhysicalDevice device)
+bool isDeviceSuitable(VkPhysicalDevice device, VkSurfaceKHR surface)
 {
-    QueueFamilyIndices indices = findQueueFamilies(device);
+    QueueFamilyIndices indices = findQueueFamilies(device, surface);
 
     return indices.isComplete();
 }

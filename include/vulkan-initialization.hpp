@@ -26,10 +26,11 @@ struct VulkanContext
 struct QueueFamilyIndices
 {
     std::optional<uint32_t> graphicsFamily;
+    std::optional<uint32_t> presentFamily;
 
     bool isComplete()
     {
-        return graphicsFamily.has_value();
+        return graphicsFamily.has_value() && presentFamily.has_value();
     }
 };
 
@@ -37,8 +38,8 @@ VkApplicationInfo createApplicationInfo();
 VkInstance createInstance(VkApplicationInfo& appInfo);
 int rateDeviceSuitability(VkPhysicalDevice device);
 VulkanContext pickPhysicalDevice(VulkanContext& vulkan);
-QueueFamilyIndices findQueueFamilies(VkPhysicalDevice device);
+QueueFamilyIndices findQueueFamilies(VkPhysicalDevice device, VkSurfaceKHR surface);
 void createLogicalDevice(VulkanContext& vulkan);
-bool isDeviceSuitable(VkPhysicalDevice device);
+bool isDeviceSuitable(VkPhysicalDevice device, VkSurfaceKHR surface);
 void destroyVk(VkInstance instance, VkDebugUtilsMessengerEXT debugMessenger, VkDevice device, VkSurfaceKHR surface);
 VulkanContext initVulkan(wl_surface* wlSurface);
