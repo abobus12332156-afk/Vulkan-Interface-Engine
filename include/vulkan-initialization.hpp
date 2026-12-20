@@ -3,6 +3,7 @@
 #include <GLFW/glfw3.h>
 #include <cstdint>
 #include <optional>
+#include <vector>
 #include <vulkan/vulkan.h>
 #include <vulkan/vulkan_core.h>
 #include <vulkan/vulkan_wayland.h>
@@ -21,6 +22,8 @@ struct VulkanContext
     VkDevice device = VK_NULL_HANDLE;
 
     VkSurfaceKHR surface = VK_NULL_HANDLE;
+
+    VkSwapchainKHR swapChain = VK_NULL_HANDLE;
 };
 
 struct QueueFamilyIndices
@@ -34,6 +37,13 @@ struct QueueFamilyIndices
     }
 };
 
+struct SwapChainSupportDetails
+{
+    VkSurfaceCapabilitiesKHR capabilities;
+    std::vector<VkSurfaceFormatKHR> formats;
+    std::vector<VkPresentModeKHR> presentModes;
+};
+
 VkApplicationInfo createApplicationInfo();
 VkInstance createInstance(VkApplicationInfo& appInfo);
 int rateDeviceSuitability(VkPhysicalDevice device);
@@ -41,5 +51,5 @@ VulkanContext pickPhysicalDevice(VulkanContext& vulkan);
 QueueFamilyIndices findQueueFamilies(VkPhysicalDevice device, VkSurfaceKHR surface);
 void createLogicalDevice(VulkanContext& vulkan);
 bool isDeviceSuitable(VkPhysicalDevice device, VkSurfaceKHR surface);
-void destroyVk(VkInstance instance, VkDebugUtilsMessengerEXT debugMessenger, VkDevice device, VkSurfaceKHR surface);
-VulkanContext initVulkan(wl_surface* wlSurface);
+void destroyVk(VkInstance instance, VkDebugUtilsMessengerEXT debugMessenger, VkDevice device, VkSurfaceKHR surface, VkSwapchainKHR swapChain);
+VulkanContext initVulkan(wl_surface* wlSurface, GLFWwindow *window);

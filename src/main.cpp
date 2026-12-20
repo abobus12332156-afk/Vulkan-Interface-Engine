@@ -41,8 +41,6 @@ void startMainLoop(GLFW_WINDOW glfwWindow)
     }
 
     mainLoop(glfwWindow.window);
-
-    glfwDestroy(glfwWindow.window);
 }
 
 int main()
@@ -55,7 +53,7 @@ int main()
         return 1;
     }
         
-    VulkanContext vulkan = initVulkan(glfwWindow.wlSurface);
+    VulkanContext vulkan = initVulkan(glfwWindow.wlSurface, glfwWindow.window);
 
     if (vulkan.instance == nullptr) 
     {
@@ -68,7 +66,9 @@ int main()
 
     VkDevice device = vulkan.device;
 
-    destroyVk(vulkan.instance, vulkan.debugMessenger, device, vulkan.surface);
+    destroyVk(vulkan.instance, vulkan.debugMessenger, device, vulkan.surface, vulkan.swapChain);
+
+    glfwDestroy(glfwWindow.window);
 
     return 0;
 }
