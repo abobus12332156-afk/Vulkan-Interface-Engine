@@ -1,6 +1,7 @@
 #include <GLFW/glfw3.h>
 #include <GLFW/glfw3native.h>
 #include <iostream>
+#include <oneapi/tbb/detail/_task.h>
 #include <vulkan/vulkan_core.h>
 #include "window.hpp"
 #include "vulkan-initialization.hpp"
@@ -66,7 +67,7 @@ int main()
 
     VkDevice device = vulkan.device;
 
-    destroyVk(vulkan.instance, vulkan.debugMessenger, device, vulkan.surface, vulkan.swapChain);
+    destroyVk(vulkan.instance, vulkan.debugMessenger, device, vulkan.surface, vulkan.swapchain.handle, vulkan.swapchain);
 
     glfwDestroy(glfwWindow.window);
 
