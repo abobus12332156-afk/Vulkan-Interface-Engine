@@ -15,13 +15,39 @@ find_package(glfw3 REQUIRED)
 find_package(glm REQUIRED)
 
 file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS "src/*.cpp")
-add_executable(${PROJECT_NAME} ${SOURCES})
+add_executable(${PROJECT_NAME} ${SOURCES}
+        src/vulkan/vulkan_instance.cpp
+        src/vulkan/vulkan_debug_messenger.cpp
+        src/vulkan/vulkan_device.cpp
+        src/vulkan/vulkan_validation_layers.cpp
+        src/vulkan/vulkan_surface.cpp
+        src/vulkan/vulkan_swapchain.cpp
+        src/vulkan/vulkan_image_views.cpp
+        src/vulkan/destroy_vulkan.cpp
+        include/vulkan/vulkan_instance.hpp
+        include/vulkan/vulkan_debug_messenger.hpp
+        include/vulkan/vulkan_device.hpp
+        include/vulkan/vulkan_validation_layers.hpp
+        include/vulkan/vulkan_surface.hpp
+        include/vulkan/vulkan_swapchain.hpp
+        include/vulkan/vulkan_swapchain.hpp
+        include/vulkan/destroy_vulkan.hpp
+        include/vulkan/vulkan_image_views.hpp
+        include/vulkan/vulkan_context.hpp
+)
 
 target_include_directories(${PROJECT_NAME} PRIVATE include)
 
 target_compile_definitions(${PROJECT_NAME} PRIVATE GLFW_EXPOSE_NATIVE_WAYLAND)
 
+find_program(SLANGC slangc REQUIRED)
 
+add_custom_command(
+        OUTPUT ${CMAKE_BINARY_DIR}/shaders/triangle.spv
+        COMMAND ${SLANGC} ${CMAKE_SOURCE_DIR}/shaders/triangle.slang -target spirv -profile spirv_1_4 -emit-spirv-directly -fvk-use-entrypoint-name -o ${CMAKE_BINARY_DIR}/shaders/triangle.spv
+        DEPENDS ${CMAKE_SOURCE_DIR}/shaders/triangle.slang
+        COMMENT "Compiling Slang shader to SPIR-V..."
+)
 
 target_link_libraries(${PROJECT_NAME} PRIVATE
     Vulkan::Vulkan

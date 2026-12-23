@@ -1,6 +1,5 @@
-#include "window.hpp"
+#include "../../include/window/window.hpp"
 #include <GLFW/glfw3.h>
-#include <cstdint>
 #include <iostream>
 #include <csignal>
 #include <vulkan/vulkan_wayland.h>

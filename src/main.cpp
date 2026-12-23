@@ -3,8 +3,10 @@
 #include <iostream>
 #include <oneapi/tbb/detail/_task.h>
 #include <vulkan/vulkan_core.h>
-#include "window.hpp"
-#include "vulkan-initialization.hpp"
+#include "window/window.hpp"
+#include "vulkan/init_vulkan.hpp"
+#include "vulkan/destroy_vulkan.hpp"
+#include "vulkan/vulkan_context.hpp"
 
 GLFW_WINDOW initGLFW()
 {
@@ -54,7 +56,7 @@ int main()
         return 1;
     }
         
-    VulkanContext vulkan = initVulkan(glfwWindow.wlSurface, glfwWindow.window);
+    VulkanContext::VulkanContext vulkan = InitVkHPP::initVulkan(glfwWindow.wlSurface, glfwWindow.window);
 
     if (vulkan.instance == nullptr) 
     {
@@ -67,7 +69,7 @@ int main()
 
     VkDevice device = vulkan.device;
 
-    destroyVk(vulkan.instance, vulkan.debugMessenger, device, vulkan.surface, vulkan.swapchain.handle, vulkan.swapchain);
+    DestroyVkHPP::destroyVk(vulkan.instance, vulkan.debugMessenger, device, vulkan.surface, vulkan.swapchain.handle, vulkan.swapchain);
 
     glfwDestroy(glfwWindow.window);
 
