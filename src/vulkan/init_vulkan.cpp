@@ -9,6 +9,7 @@
 #include "vulkan/vulkan_context.hpp"
 #include "vulkan/vulkan_surface.hpp"
 #include "vulkan/vulkan_instance.hpp"
+#include "vulkan/vulkan_image_views.hpp"
 
 namespace InitVkHPP
 {
@@ -38,6 +39,8 @@ namespace InitVkHPP
         VkSwapChainHPP::SwapChainContext swapContext = VkSwapChainHPP::createSwapChain(context.physicalDevice, context.device, context.surface, window);
 
         context.swapchain = swapContext;
+
+        swapContext = VkImageViewsHPP::createImageViews(context.swapchain, context);
 
         return context;
     }

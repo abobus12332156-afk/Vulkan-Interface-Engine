@@ -12,6 +12,5 @@ namespace InitVkHPP
 {
     VkApplicationInfo createApplicationInfo();
     VkInstance createInstance(VkApplicationInfo& appInfo);
-    void destroyVk(VkInstance instance, VkDebugUtilsMessengerEXT debugMessenger, VkDevice device, VkSurfaceKHR surface, VkSwapchainKHR& swapChain, VkSwapChainHPP::SwapChainContext& context);
     VulkanContext::VulkanContext initVulkan(wl_surface* wlSurface, GLFWwindow *window);
 }

@@ -4,7 +4,7 @@
 #include "vulkan/init_vulkan.hpp"
 #include "vulkan/vulkan_context.hpp"
 
-namespace VulkanImageViews
+namespace VkImageViewsHPP
 {
     VkSwapChainHPP::SwapChainContext createImageViews(VkSwapChainHPP::SwapChainContext context, VulkanContext::VulkanContext vulkan_context)
     {

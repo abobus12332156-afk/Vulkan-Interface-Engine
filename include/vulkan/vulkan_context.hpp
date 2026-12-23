@@ -18,5 +18,7 @@ namespace VulkanContext
         VkSurfaceKHR surface = VK_NULL_HANDLE;
 
         VkSwapChainHPP::SwapChainContext swapchain{};
+
+        VkImageView imageView = VK_NULL_HANDLE;
     };
 }
