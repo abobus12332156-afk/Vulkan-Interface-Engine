@@ -8,7 +8,7 @@ namespace VkImageViewsHPP
 {
     VkSwapChainHPP::SwapChainContext createImageViews(VkSwapChainHPP::SwapChainContext context, VulkanContext::VulkanContext vulkan_context)
     {
-        context.imageViews.resize(context.imageViews.size());
+        context.imageViews.resize(context.images.size());
 
         for (size_t i = 0; i < context.imageViews.size(); i++)
         {

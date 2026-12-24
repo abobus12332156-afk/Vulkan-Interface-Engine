@@ -5,20 +5,24 @@
 #include <vulkan/vulkan.h>
 #include <vulkan/vulkan_wayland.h>
 #include <wayland-client-protocol.h>
+#include "vulkan/vulkan_context.hpp"
 
-struct GLFW_WINDOW
+namespace Window
 {
-    const uint32_t WIDTH = 800;
-    const uint32_t HEIGHT = 600;
+    struct GLFW_WINDOW
+    {
+        const uint32_t WIDTH = 800;
+        const uint32_t HEIGHT = 600;
 
-    GLFWwindow* window;
+        GLFWwindow* window;
 
-    wl_surface* wlSurface;
-};
+        wl_surface* wlSurface;
+    };
 
-GLFW_WINDOW initWindow();
+    GLFW_WINDOW initWindow();
 
-wl_surface* glfwGetWindowWayland();
+    wl_surface* glfwGetWindowWayland(GLFWwindow* window);
 
-void glfwDestroy(GLFWwindow* window);
-void mainLoop(GLFWwindow* window);
+    void glfwDestroy(GLFWwindow* window);
+    void mainLoop(GLFWwindow* window, VulkanContext::VulkanContext context);
+}

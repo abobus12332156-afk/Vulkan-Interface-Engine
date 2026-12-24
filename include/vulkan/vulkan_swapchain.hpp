@@ -15,6 +15,9 @@ namespace VkSwapChainHPP
         VkSurfaceFormatKHR surfaceFormat{};
         VkFormat format = VK_FORMAT_UNDEFINED;
         std::vector<VkImageView> imageViews;
+        VkExtent2D extent{};
+
+        std::vector<VkFramebuffer> framebuffers;
     };
 
     struct SwapChainSupportDetails

@@ -3,6 +3,7 @@
 
 #include "vulkan/init_vulkan.hpp"
 #include "vulkan/vulkan_swapchain.hpp"
+#include "vulkan/vulkan_device.hpp"
 
 namespace VkSwapChainHPP
 {
@@ -157,6 +158,7 @@ namespace VkSwapChainHPP
         context.images = swapChainImages;
         context.surfaceFormat = surfaceFormat;
         context.format = surfaceFormat.format;
+        context.extent = extent;
 
         return context;
     }

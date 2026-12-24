@@ -34,6 +34,20 @@ add_executable(${PROJECT_NAME} ${SOURCES}
         include/vulkan/destroy_vulkan.hpp
         include/vulkan/vulkan_image_views.hpp
         include/vulkan/vulkan_context.hpp
+        src/vulkan/vulkan_graphic_pipeline.cpp
+        include/vulkan/vulkan_graphic_pipeline.hpp
+        src/vulkan/vulkan_render_pass.cpp
+        include/vulkan/vulkan_render_pass.hpp
+        src/vulkan/vulkan_framebuffers.cpp
+        include/vulkan/vulkan_framebuffers.hpp
+        src/vulkan/vulkan_command_pool.cpp
+        include/vulkan/vulkan_command_pool.hpp
+        src/vulkan/vulkan_command_buffer.cpp
+        include/vulkan/vulkan_command_buffer.hpp
+        src/vulkan/vulkan_synchronization.cpp
+        include/vulkan/vulkan_synchronization.hpp
+        src/vulkan/vulkan_presentation.cpp
+        include/vulkan/vulkan_presentation.hpp
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE include)

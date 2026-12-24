@@ -5,8 +5,6 @@
 #include <vulkan/vulkan_wayland.h>
 
 #include "vulkan_context.hpp"
-#include "vulkan/vulkan_device.hpp"
-#include "vulkan/vulkan_swapchain.hpp"
 
 namespace InitVkHPP
 {

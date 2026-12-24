@@ -8,7 +8,7 @@
 #include "vulkan/destroy_vulkan.hpp"
 #include "vulkan/vulkan_context.hpp"
 
-GLFW_WINDOW initGLFW()
+Window::GLFW_WINDOW initGLFW()
 {
     glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_WAYLAND);
 
@@ -18,7 +18,7 @@ GLFW_WINDOW initGLFW()
         return {800, 600, nullptr};
     }
 
-    GLFW_WINDOW glfwWindow = initWindow();
+    Window::GLFW_WINDOW glfwWindow = Window::initWindow();
 
     if (!glfwWindow.window)
     {
@@ -35,7 +35,7 @@ GLFW_WINDOW initGLFW()
 
 }
 
-void startMainLoop(GLFW_WINDOW glfwWindow)
+void startMainLoop(Window::GLFW_WINDOW glfwWindow, VulkanContext::VulkanContext& context)
 {
 
     if (glfwWindow.window == nullptr)
@@ -43,12 +43,12 @@ void startMainLoop(GLFW_WINDOW glfwWindow)
         std::cerr << "Window is nullptr!\n";
     }
 
-    mainLoop(glfwWindow.window);
+    Window::mainLoop(glfwWindow.window, context);
 }
 
 int main()
 {
-    GLFW_WINDOW glfwWindow = initGLFW();
+    Window::GLFW_WINDOW glfwWindow = initGLFW();
 
     if (glfwWindow.window == nullptr)
     {
@@ -61,17 +61,17 @@ int main()
     if (vulkan.instance == nullptr) 
     {
         std::cerr << "Cannot initialize instance!\n";
-        glfwDestroy(glfwWindow.window);
+        Window::glfwDestroy(glfwWindow.window);
         return 1;
     }
 
-    startMainLoop(glfwWindow);
+    startMainLoop(glfwWindow, vulkan);
 
     VkDevice device = vulkan.device;
 
-    DestroyVkHPP::destroyVk(vulkan.instance, vulkan.debugMessenger, device, vulkan.surface, vulkan.swapchain.handle, vulkan.swapchain);
+    DestroyVkHPP::destroyVk(vulkan.instance, vulkan.debugMessenger, device, vulkan.surface, vulkan.swapchain.handle, vulkan.swapchain, vulkan);
 
-    glfwDestroy(glfwWindow.window);
+    Window::glfwDestroy(glfwWindow.window);
 
     return 0;
 }
