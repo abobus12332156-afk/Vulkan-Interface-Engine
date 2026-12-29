@@ -1,6 +1,5 @@
 #include <algorithm>
 #include <iostream>
-
 #include "vulkan/init_vulkan.hpp"
 #include "vulkan/vulkan_swapchain.hpp"
 #include "vulkan/vulkan_device.hpp"

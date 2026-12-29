@@ -1,8 +1,6 @@
 #include "vulkan/vulkan_command_pool.hpp"
-
 #include <iostream>
 #include <ostream>
-
 #include "vulkan/vulkan_device.hpp"
 
 namespace VkCommandPoolHPP

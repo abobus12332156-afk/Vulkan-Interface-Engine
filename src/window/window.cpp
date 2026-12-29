@@ -1,4 +1,4 @@
-#include "../../include/window/window.hpp"
+#include "window/window.hpp"
 #include <GLFW/glfw3.h>
 #include <iostream>
 #include <csignal>
@@ -31,17 +31,13 @@ namespace Window
     {
         GLFW_WINDOW glfwWindow;
 
-        const uint32_t WIDTH = 800;
-        const uint32_t HEIGHT = 600;
-
-
         glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
         glfwWindowHint(GLFW_VISIBLE, GLFW_TRUE);
 
         // for prototipe
         glfwWindowHint(GLFW_RESIZABLE,  GLFW_FALSE);
 
-        glfwWindow.window = glfwCreateWindow(WIDTH, HEIGHT, "VulkanInterfaceEngine", nullptr, nullptr);
+        glfwWindow.window = glfwCreateWindow(glfwWindow.WIDTH, glfwWindow.HEIGHT, "VulkanInterfaceEngine", nullptr, nullptr);
 
         if (glfwWindow.window == nullptr)
         {

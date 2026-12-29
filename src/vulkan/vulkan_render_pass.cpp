@@ -1,8 +1,6 @@
 #include "vulkan/vulkan_render_pass.hpp"
-
 #include <iostream>
 #include <ostream>
-
 #include "vulkan/vulkan_device.hpp"
 
 namespace VkRenderPassHPP

@@ -1,7 +1,5 @@
 #include <iostream>
-
 #include "vulkan/destroy_vulkan.hpp"
-
 #include "vulkan/vulkan_debug_messenger.hpp"
 #include "vulkan/vulkan_validation_layers.hpp"
 #include "vulkan/vulkan_context.hpp"
@@ -12,6 +10,7 @@ namespace DestroyVkHPP
     {
         std::cout << "=== Destroying Vulkan ===\n";
         std::cout << "Destoying all...\n";
+        vkDeviceWaitIdle(vulkan_context.device);
         vkDestroySemaphore(device, vulkan_context.imageAvailableSemaphore, nullptr);
         vkDestroySemaphore(device, vulkan_context.renderFinishedSemaphore, nullptr);
         vkDestroyFence(device, vulkan_context.inFlightFence, nullptr);

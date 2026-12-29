@@ -11,8 +11,8 @@ namespace Window
 {
     struct GLFW_WINDOW
     {
-        const uint32_t WIDTH = 800;
-        const uint32_t HEIGHT = 600;
+        const uint32_t WIDTH = 300;
+        const uint32_t HEIGHT = 150;
 
         GLFWwindow* window;
 

@@ -1,5 +1,4 @@
 #include "vulkan/vulkan_synchronization.hpp"
-
 #include <iostream>
 #include <stdexcept>
 #include <vulkan/vulkan_core.h>

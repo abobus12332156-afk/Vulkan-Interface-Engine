@@ -4,7 +4,6 @@
 #include "GLFW/glfw3.h"
 #include <iostream>
 #include <vulkan/vulkan_wayland.h>
-
 #include "vulkan/vulkan_command_buffer.hpp"
 #include "vulkan/vulkan_swapchain.hpp"
 #include "vulkan/vulkan_debug_messenger.hpp"
